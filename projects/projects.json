@@ -7,24 +7,19 @@
       "hidden": true
     },
     {
-      "slug": "kraken",
-      "title": "Kraken",
-      "description": "Tap the characters you like in each collage \u2014 as many as you want. Tap again to unpick."
-    },
-    {
       "slug": "lion",
       "title": "Lion",
-      "description": "Tap the characters you like in each collage \u2014 as many as you want. Tap again to unpick."
+      "description": "Tap the characters you like in each collage — as many as you want. Tap again to unpick."
     },
     {
       "slug": "spiderman",
       "title": "Spider-Man",
-      "description": "Tap the characters you like in each collage \u2014 as many as you want. Tap again to unpick."
+      "description": "Tap the characters you like in each collage — as many as you want. Tap again to unpick."
     },
     {
       "slug": "super-sonic",
-      "title": "Super Sonic \u2014 Poor to Rich",
-      "description": "Tap the characters you like in each collage \u2014 as many as you want. Tap again to unpick."
+      "title": "Super Sonic — Poor to Rich",
+      "description": "Tap the characters you like in each collage — as many as you want. Tap again to unpick."
     }
   ]
 }
