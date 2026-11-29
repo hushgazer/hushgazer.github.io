@@ -75,3 +75,10 @@ try:
 except Exception as e:
     print('display WebP skipped:', e)
 
+
+# Discord / link-preview image + static og/twitter meta on /<slug>/index.html
+try:
+    import make_og_preview
+    make_og_preview.build(a.slug)
+except Exception as e:
+    print('og preview skipped:', e)
