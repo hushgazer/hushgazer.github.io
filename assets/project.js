@@ -28,8 +28,9 @@
   // project.json "parts": {"peds": {"slots": 7}, "statue": {"slots": 1}}
   // Collages carry "part": "peds" | "statue" (default "peds"). With "parts" set,
   // the ped pick limit is HARD (no more than peds.slots picks). A "statue" part adds
-  // Peds / Statue tabs at the top, its own statue slot(s) in the bar, and a Submit
-  // guard (no submit until a statue is picked). No "parts" -> exactly the old behaviour.
+  // Peds / Statue tabs at the top and its own statue slot(s) in the bar. Submit never
+  // blocks: if something is missing, a friendly confirm offers Pick now or Send anyway
+  // (empty slots go out as remake / not picked). No "parts" -> same confirm for empty pack slots.
   var parts = null;       // null = legacy project
   var statueSlots = 0;    // 0 = no statue part
   var statueOrder = [];   // [{c,o}|null] x statueSlots
@@ -1280,24 +1281,28 @@
     updateTabs();
     renderOpinions();
     // Submit is pack-based: empty slots = remakes. Notes are optional and never block.
-    // Do NOT require a pick on every collage (clients may skip some).
+    // The button stays enabled; if something is missing, Submit opens a friendly confirm
+    // (Pick now / Send anyway) instead of a blocking error.
     var ready = (filled + sFilled) >= 1 && collages.length > 0;
-    document.getElementById('submit').disabled = !ready;
+    var subBtn = document.getElementById('submit');
+    if (subBtn && !sending && subBtn.textContent !== 'Picks sent' && subBtn.textContent !== 'Opinion sent') {
+      subBtn.disabled = mode === 'locked' || !collages.length;
+    }
     var need = document.getElementById('need');
     if (!parts) {
       document.getElementById('bar-count').textContent = filled + ' of ' + packSize + ' pack slots filled';
       need.textContent = ready
-        ? (filled + ' of ' + packSize + ' pack slots filled' + (filled < packSize ? ' · empty slots = remake' : '') + ' — ready to submit. Drag the bar to reorder.')
-        : ('\ud83d\udc46 Pick at least one character to submit (tap any character above; notes are optional).');
+        ? (filled + ' of ' + packSize + ' pack slots filled' + (filled < packSize ? ' \u00b7 empty slots = remake' : '') + ' \u2014 ready to submit. Drag the bar to reorder.')
+        : ('\ud83d\udc46 Pick your favourites above, then press Submit (notes are optional).');
       need.classList.toggle('need-hint', !ready);
       return;
     }
     var pedTxt = filled + ' of ' + packSize + ' peds';
     document.getElementById('bar-count').textContent = pedTxt + (hasStatue() ? ' \u00b7 ' + sFilled + ' of ' + statueSlots + ' statue' : '') + ' picked';
     var waitStatue = hasStatue() && sFilled < 1;
-    if (!ready) need.textContent = '\ud83d\udc46 Pick up to ' + packSize + ' peds' + (hasStatue() ? ' and ' + statueSlots + ' statue' : '') + ' to submit (notes are optional).';
-    else if (waitStatue && !statueCount()) need.textContent = pedTxt + ' picked \u2014 statue options are coming soon. You can submit once you\u2019ve picked a statue; your ped picks are saved.';
-    else if (waitStatue) need.textContent = pedTxt + ' picked \u2014 almost done! Pick your statue next (Statue tab).';
+    if (!ready) need.textContent = '\ud83d\udc46 Pick your peds' + (hasStatue() ? ' and statue/prop' : '') + ', then press Submit (notes are optional).';
+    else if (waitStatue && !statueCount()) need.textContent = pedTxt + ' picked \u2014 statue options are coming soon. Press Submit to pick later or send anyway; your ped picks are saved.';
+    else if (waitStatue) need.textContent = pedTxt + ' picked \u2014 you can pick a statue/prop next, or press Submit to send anyway.';
     else need.textContent = pedTxt + (filled < packSize ? ' (empty slots = remake)' : '') + (hasStatue() ? ' + statue' : '') + ' \u2014 ready to submit. Drag the bar to reorder.';
     need.classList.toggle('need-hint', !ready || waitStatue);
   }
@@ -1533,21 +1538,132 @@
     if (msg) err.appendChild(el('small', { class: 'send-why' }, '(' + msg + ')'));
   }
 
+  function dismissSubmitAsk() {
+    var ov = document.getElementById('hush-submit-ask');
+    if (ov) ov.remove();
+    document.documentElement.classList.remove('submit-ask-lock');
+    if (window._hushSubmitAskEsc) {
+      document.removeEventListener('keydown', window._hushSubmitAskEsc);
+      window._hushSubmitAskEsc = null;
+    }
+  }
+  function goToMissing(go) {
+    if (go === 'name') {
+      var nameIn = document.getElementById('client-name') || (document.getElementById('picks-form') && document.getElementById('picks-form').elements.name);
+      if (nameIn) {
+        var field = document.getElementById('name-field') || nameIn;
+        try { field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { field.scrollIntoView(true); }
+        nameIn.focus();
+      }
+      return;
+    }
+    if (go === 'statue') {
+      if (hasStatue()) switchPart('statue', true);
+      return;
+    }
+    if (hasStatue()) switchPart('peds', true);
+    var anchor = document.getElementById('part-anchor') || document.getElementById('collages') || document.getElementById('collage-1');
+    if (anchor) {
+      var y = anchor.getBoundingClientRect().top + window.pageYOffset - stickyTop();
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  }
+  // What's still empty when the client presses Submit. Send anyway leaves those
+  // slots as remake / "not picked" (same payload shape as a normal incomplete pack).
+  function submitGaps() {
+    var filled = filledCount(), sFilled = statueFilled();
+    var missing = [];
+    var go = 'peds';
+    if (filled + sFilled < 1) {
+      missing.push('No characters picked yet');
+      return { missing: missing, go: 'peds', allowSend: !!finalNoteText(), zero: true };
+    }
+    if (hasStatue() && sFilled < 1) {
+      missing.push('No statue/prop selected');
+      go = 'statue';
+    }
+    if (filled < packSize) {
+      var empty = packSize - filled;
+      missing.push(empty === 1 ? '1 ped slot is still empty' : (empty + ' ped slots are still empty'));
+      if (go !== 'statue') go = 'peds';
+    }
+    if (!missing.length) return null;
+    return { missing: missing, go: go, allowSend: true, zero: false };
+  }
+  function showSubmitConfirm(gaps) {
+    dismissSubmitAsk();
+    var ov = el('div', {
+      id: 'hush-submit-ask', class: 'submit-ask-overlay',
+      role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'submit-ask-title'
+    });
+    var card = el('div', { class: 'submit-ask-card' });
+    var title = gaps.missing.length === 1 ? gaps.missing[0] : 'A few things aren\u2019t picked yet';
+    card.appendChild(el('h2', { id: 'submit-ask-title' }, title));
+    var lead;
+    if (gaps.zero && !gaps.allowSend) {
+      lead = 'Pick at least one character, then press Submit.';
+    } else if (gaps.zero) {
+      lead = 'You can go pick now, or send just your note \u2014 empty slots will be marked as remake.';
+    } else if (gaps.go === 'name') {
+      lead = gaps.lead || 'Add your name so Hush knows who this is.';
+    } else if (gaps.missing.length === 1 && gaps.missing[0] === 'No statue/prop selected') {
+      lead = 'You can pick it now, or send anyway \u2014 it will be marked as not picked.';
+    } else {
+      lead = 'You can pick them now, or send anyway \u2014 empty slots will be marked as remake.';
+    }
+    card.appendChild(el('p', { class: 'submit-ask-lead' }, lead));
+    if (gaps.missing.length > 1) {
+      var ul = el('ul', { class: 'submit-ask-list' });
+      gaps.missing.forEach(function (m) { ul.appendChild(el('li', null, m)); });
+      card.appendChild(ul);
+    }
+    var acts = el('div', { class: 'submit-ask-actions' });
+    var pick = el('button', { type: 'button', class: 'btn', id: 'submit-ask-pick' }, gaps.pickLabel || 'Pick now');
+    pick.addEventListener('click', function () { dismissSubmitAsk(); goToMissing(gaps.go); });
+    acts.appendChild(pick);
+    if (gaps.allowSend) {
+      var send = el('button', { type: 'button', class: 'btn btn-secondary', id: 'submit-ask-send' }, 'Send anyway');
+      send.addEventListener('click', function () { dismissSubmitAsk(); proceedSubmit(true); });
+      acts.appendChild(send);
+    }
+    card.appendChild(acts);
+    ov.appendChild(card);
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) dismissSubmitAsk(); });
+    document.body.appendChild(ov);
+    document.documentElement.classList.add('submit-ask-lock');
+    window._hushSubmitAskEsc = function (ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); dismissSubmitAsk(); }
+    };
+    document.addEventListener('keydown', window._hushSubmitAskEsc);
+    pick.focus();
+  }
+
   var sending = false;
   function onSubmit(e) {
     e.preventDefault();
-    if (sending || filledCount() + statueFilled() < 1) return;
+    proceedSubmit(false);
+  }
+  function proceedSubmit(anyway) {
+    if (sending) return;
     var f = document.getElementById('picks-form');
     if (mode === 'locked') return;
-    // Statue part: never send a pack without its statue — nudge to the Statue tab instead.
-    // (While statue images aren't uploaded yet this blocks Submit; the tab explains why.)
-    if (hasStatue() && statueFilled() < 1) { statueNudge(); return; }
     var nameIn = f.elements.name, nameErr = document.getElementById('name-error');
     if (mode === 'name' && !nameIn.value.trim()) {
-      nameErr.hidden = false; nameIn.setAttribute('aria-invalid', 'true'); nameIn.focus();
+      nameErr.hidden = false; nameIn.setAttribute('aria-invalid', 'true');
+      showSubmitConfirm({
+        missing: ['Your name is missing'],
+        go: 'name',
+        allowSend: false,
+        pickLabel: 'Add name',
+        lead: 'Add your name so Hush knows who this is.'
+      });
       return;
     }
     nameErr.hidden = true; nameIn.removeAttribute('aria-invalid');
+    if (!anyway) {
+      var gaps = submitGaps();
+      if (gaps) { showSubmitConfirm(gaps); return; }
+    }
     var data = payload();
     document.getElementById('send-error').hidden = true;
     // Honeypot: real people never see or tick this box; bots that fill every field do.
@@ -1670,6 +1786,7 @@
     notes = []; document.querySelectorAll('.note-field textarea').forEach(function (t) { t.value = ''; });
     document.getElementById('overall').value = '';
     dismissCelebrate();
+    dismissSubmitAsk();
     document.getElementById('confirm').hidden = true;
     document.getElementById('send-error').hidden = true;
     document.getElementById('name-error').hidden = true;

@@ -341,6 +341,18 @@ html.celebrate-lock,html.celebrate-lock body{overflow:hidden;overscroll-behavior
 @media (max-width:560px){.celebrate-card{padding:22px 14px 18px;border-radius:14px}.celebrate-lineup.picks{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.celebrate-lineup canvas,.celebrate-lineup .ph{height:110px}}
 @media (prefers-reduced-motion:reduce){.celebrate-overlay{-webkit-backdrop-filter:none;backdrop-filter:none}.celebrate-confetti{display:none}}
 
+/* Friendly "anything missing?" confirm on Submit (assets/project.js) */
+.submit-ask-overlay{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,9,14,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.submit-ask-lock,html.submit-ask-lock body{overflow:hidden;overscroll-behavior:none}
+.submit-ask-card{position:relative;max-width:28rem;width:100%;padding:24px 22px 20px;border-radius:16px;background:linear-gradient(165deg,#1a1c26 0%,#12131a 100%);border:1px solid rgba(242,192,99,.45);box-shadow:0 24px 64px rgba(0,0,0,.55);text-align:left}
+.submit-ask-card h2{margin:0 0 8px;font-size:1.25rem;color:var(--gold);letter-spacing:.01em}
+.submit-ask-lead{margin:0 0 14px;color:var(--muted);font-size:.98rem;line-height:1.45}
+.submit-ask-list{margin:0 0 16px;padding-left:1.15rem;color:var(--text)}
+.submit-ask-list li{margin:0 0 6px}
+.submit-ask-actions{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:4px}
+.submit-ask-actions .btn{min-width:8rem}
+@media (prefers-reduced-motion:reduce){.submit-ask-overlay{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 /* Quick pick cheer toast (select only) — CSS-only “display” feel, no external fonts */
 .pick-toast{position:fixed;left:50%;top:18%;z-index:2400;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(20,21,28,.94);border:1px solid rgba(242,192,99,.65);box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(60,242,166,.15);pointer-events:none;transform:translate(-50%,8px) scale(.86) skewX(-4deg);opacity:0;transition:opacity .18s ease,transform .22s cubic-bezier(.2,1.4,.4,1);will-change:transform,opacity}
 .pick-toast.is-anchored{transform:translate(0,8px) scale(.86) skewX(-4deg)}
