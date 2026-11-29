@@ -1,10 +1,13 @@
 {
   "title": "Sandworm Sonic",
-  "description": "Pick 6 peds. Tap the characters you like in each collage, then tap again to unpick.",
+  "description": "Pick 6 peds, then 1 statue. Tap the characters you like in each collage, then tap again to unpick.",
   "packSize": 6,
   "parts": {
     "peds": {
       "slots": 6
+    },
+    "statue": {
+      "slots": 1
     }
   },
   "batches": [
@@ -15,6 +18,10 @@
     {
       "id": 2,
       "title": "Color Variation"
+    },
+    {
+      "id": 3,
+      "title": "Statue"
     }
   ],
   "collages": [
@@ -335,6 +342,202 @@
         684,
         1037,
         1480,
+        2172
+      ]
+    },
+    {
+      "file": "collage-21.png",
+      "options": 4,
+      "label": "Stylized 1",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        513,
+        1078,
+        1583,
+        2172
+      ]
+    },
+    {
+      "file": "collage-22.png",
+      "options": 4,
+      "label": "Stylized 2",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        486,
+        1074,
+        1603,
+        2172
+      ]
+    },
+    {
+      "file": "collage-23.png",
+      "options": 4,
+      "label": "Stylized 3",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        527,
+        1093,
+        1613,
+        2172
+      ]
+    },
+    {
+      "file": "collage-24.png",
+      "options": 4,
+      "label": "Stylized 4",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        510,
+        1096,
+        1599,
+        2172
+      ]
+    },
+    {
+      "file": "collage-25.png",
+      "options": 4,
+      "label": "Stylized 5",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        512,
+        1082,
+        1603,
+        2172
+      ]
+    },
+    {
+      "file": "collage-26.png",
+      "options": 4,
+      "label": "No Eyes 1",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        559,
+        1034,
+        1579,
+        2172
+      ]
+    },
+    {
+      "file": "collage-27.png",
+      "options": 4,
+      "label": "No Eyes 2",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        536,
+        1070,
+        1595,
+        2172
+      ]
+    },
+    {
+      "file": "collage-28.png",
+      "options": 4,
+      "label": "No Eyes 3",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        574,
+        1086,
+        1626,
+        2172
+      ]
+    },
+    {
+      "file": "collage-29.png",
+      "options": 4,
+      "label": "No Eyes 4",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        574,
+        1037,
+        1594,
+        2172
+      ]
+    },
+    {
+      "file": "collage-30.png",
+      "options": 4,
+      "label": "Wiggly 1",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        652,
+        980,
+        1520,
+        2172
+      ]
+    },
+    {
+      "file": "collage-31.png",
+      "options": 4,
+      "label": "Wiggly 2",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        438,
+        1097,
+        1613,
+        2172
+      ]
+    },
+    {
+      "file": "collage-32.png",
+      "options": 4,
+      "label": "Wiggly 3",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        457,
+        1101,
+        1607,
+        2172
+      ]
+    },
+    {
+      "file": "collage-33.png",
+      "options": 4,
+      "label": "Wiggly 4",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        482,
+        1025,
+        1606,
+        2172
+      ]
+    },
+    {
+      "file": "collage-34.png",
+      "options": 4,
+      "label": "Wiggly 5",
+      "part": "statue",
+      "batch": 3,
+      "columns": [
+        0,
+        402,
+        1064,
+        1548,
         2172
       ]
     }
