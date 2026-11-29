@@ -1,0 +1,355 @@
+{
+  "title": "Sandworm Sonic",
+  "description": "Pick 6 peds. Tap the characters you like in each collage, then tap again to unpick.",
+  "packSize": 6,
+  "parts": {
+    "peds": {
+      "slots": 6
+    }
+  },
+  "batches": [
+    {
+      "id": 1,
+      "title": "Sonic Blue"
+    },
+    {
+      "id": 2,
+      "title": "Color Variation"
+    }
+  ],
+  "collages": [
+    {
+      "file": "collage-1.png",
+      "options": 6,
+      "label": "Blue 1",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        204,
+        457,
+        717,
+        1048,
+        1493,
+        2172
+      ]
+    },
+    {
+      "file": "collage-2.png",
+      "options": 6,
+      "label": "Blue 2",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        166,
+        390,
+        671,
+        1021,
+        1510,
+        2172
+      ]
+    },
+    {
+      "file": "collage-3.png",
+      "options": 6,
+      "label": "Blue 3",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        160,
+        357,
+        604,
+        961,
+        1429,
+        2172
+      ]
+    },
+    {
+      "file": "collage-4.png",
+      "options": 6,
+      "label": "Blue 4",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        219,
+        406,
+        667,
+        1029,
+        1477,
+        2172
+      ]
+    },
+    {
+      "file": "collage-5.png",
+      "options": 6,
+      "label": "Blue 5",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        200,
+        440,
+        709,
+        1072,
+        1522,
+        2172
+      ]
+    },
+    {
+      "file": "collage-6.png",
+      "options": 6,
+      "label": "Blue 6",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        214,
+        457,
+        745,
+        1091,
+        1545,
+        2172
+      ]
+    },
+    {
+      "file": "collage-7.png",
+      "options": 6,
+      "label": "Blue 7",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        174,
+        381,
+        631,
+        1005,
+        1482,
+        2172
+      ]
+    },
+    {
+      "file": "collage-8.png",
+      "options": 6,
+      "label": "Blue 8",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        210,
+        460,
+        743,
+        1089,
+        1520,
+        2172
+      ]
+    },
+    {
+      "file": "collage-9.png",
+      "options": 6,
+      "label": "Blue 9",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        217,
+        415,
+        694,
+        1057,
+        1510,
+        2172
+      ]
+    },
+    {
+      "file": "collage-10.png",
+      "options": 6,
+      "label": "Blue 10",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        191,
+        398,
+        650,
+        1014,
+        1447,
+        2172
+      ]
+    },
+    {
+      "file": "collage-11.png",
+      "options": 6,
+      "label": "Color 1",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        147,
+        371,
+        630,
+        990,
+        1447,
+        2172
+      ]
+    },
+    {
+      "file": "collage-12.png",
+      "options": 6,
+      "label": "Color 2",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        166,
+        383,
+        662,
+        1034,
+        1504,
+        2172
+      ]
+    },
+    {
+      "file": "collage-13.png",
+      "options": 6,
+      "label": "Color 3",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        174,
+        403,
+        684,
+        1034,
+        1496,
+        2172
+      ]
+    },
+    {
+      "file": "collage-14.png",
+      "options": 6,
+      "label": "Color 4",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        186,
+        451,
+        775,
+        1162,
+        1595,
+        2172
+      ]
+    },
+    {
+      "file": "collage-15.png",
+      "options": 6,
+      "label": "Color 5",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        155,
+        353,
+        637,
+        1021,
+        1514,
+        2172
+      ]
+    },
+    {
+      "file": "collage-16.png",
+      "options": 6,
+      "label": "Color 6",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        163,
+        418,
+        715,
+        1098,
+        1561,
+        2172
+      ]
+    },
+    {
+      "file": "collage-17.png",
+      "options": 6,
+      "label": "Color 7",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        145,
+        364,
+        660,
+        1037,
+        1527,
+        2172
+      ]
+    },
+    {
+      "file": "collage-18.png",
+      "options": 6,
+      "label": "Color 8",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        174,
+        411,
+        690,
+        1064,
+        1505,
+        2172
+      ]
+    },
+    {
+      "file": "collage-19.png",
+      "options": 6,
+      "label": "Color 9",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        144,
+        373,
+        675,
+        1045,
+        1520,
+        2172
+      ]
+    },
+    {
+      "file": "collage-20.png",
+      "options": 6,
+      "label": "Color 10",
+      "part": "peds",
+      "batch": 2,
+      "columns": [
+        0,
+        186,
+        406,
+        684,
+        1037,
+        1480,
+        2172
+      ]
+    }
+  ],
+  "imageBot": "cd1b6998-b4b1-4a86-9722-aa3df3bc2d9f",
+  "clients": [
+    {
+      "name": "Julius",
+      "keyHash": "fdb9b18466b81e08d6e8e74f57f88e6172ca14d801450c2e0d0ae55511375f09",
+      "role": "decider"
+    },
+    {
+      "name": "Adam",
+      "keyHash": "c039f5b1dc257e084d5f7c4a2064df4937b8984b8b8e3d3efe07d7b58de10053",
+      "role": "advisor"
+    }
+  ]
+}
