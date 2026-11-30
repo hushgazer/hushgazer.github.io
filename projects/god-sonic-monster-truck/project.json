@@ -23,7 +23,8 @@
         1328,
         1672,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-2.png",
@@ -40,7 +41,8 @@
         1300,
         1683,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-3.png",
@@ -57,7 +59,8 @@
         1295,
         1664,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-4.png",
@@ -74,7 +77,8 @@
         1246,
         1617,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-5.png",
@@ -91,7 +95,8 @@
         1245,
         1640,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-6.png",
@@ -108,7 +113,8 @@
         1260,
         1655,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-7.png",
@@ -125,7 +131,8 @@
         1314,
         1696,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-8.png",
@@ -142,7 +149,8 @@
         1247,
         1647,
         2164
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-9.png",
@@ -159,7 +167,8 @@
         1260,
         1658,
         2172
-      ]
+      ],
+      "batch": 2
     },
     {
       "file": "collage-10.png",
@@ -176,6 +185,87 @@
         1248,
         1611,
         2172
+      ],
+      "batch": 2
+    },
+    {
+      "file": "collage-11.png",
+      "options": 6,
+      "label": "Rev 1",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        251,
+        540,
+        885,
+        1250,
+        1686,
+        2172
+      ]
+    },
+    {
+      "file": "collage-12.png",
+      "options": 6,
+      "label": "Rev 2",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        259,
+        567,
+        904,
+        1254,
+        1666,
+        2172
+      ]
+    },
+    {
+      "file": "collage-13.png",
+      "options": 6,
+      "label": "Rev 3",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        282,
+        608,
+        960,
+        1318,
+        1709,
+        2172
+      ]
+    },
+    {
+      "file": "collage-14.png",
+      "options": 6,
+      "label": "Rev 4",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        244,
+        533,
+        855,
+        1214,
+        1641,
+        2172
+      ]
+    },
+    {
+      "file": "collage-15.png",
+      "options": 6,
+      "label": "Rev 5",
+      "part": "peds",
+      "batch": 1,
+      "columns": [
+        0,
+        281,
+        582,
+        905,
+        1287,
+        1686,
+        2172
       ]
     }
   ],
@@ -189,6 +279,17 @@
       "name": "Adam",
       "keyHash": "270f095ecbca323e2559dd02b42707397f960c454b200002381790b33ecdf34a",
       "role": "advisor"
+    }
+  ],
+  "batches": [
+    {
+      "id": 1,
+      "title": "Revision v1"
+    },
+    {
+      "id": 2,
+      "title": "Truck 1-10",
+      "collapsed": true
     }
   ]
 }
