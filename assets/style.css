@@ -430,3 +430,5 @@ button.bar-slot-statue.bar-slot-empty{font:inherit;cursor:pointer;border-color:v
 #send-error .send-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:10px 0 4px}
 #send-error .send-mail{font-weight:700}
 #send-error .send-why{display:block;color:var(--muted)}
+
+.welcome-back{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:rgba(242,192,99,.12);border:1px solid rgba(242,192,99,.45);color:var(--text);font-size:.92rem}

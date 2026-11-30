@@ -157,7 +157,7 @@
 
   function save() {
     try {
-      localStorage.setItem(storeKey, JSON.stringify({ picks: picks, lineup: lineupOrder, packSize: packSize, statue: hasStatue() ? statueOrder : undefined, files: collageFiles() }));
+      localStorage.setItem(storeKey, JSON.stringify({ picks: picks, lineup: lineupOrder, packSize: packSize, statue: hasStatue() ? statueOrder : undefined, files: collageFiles(), savedAt: new Date().toISOString() }));
       if (isAdvisor() || finalNoteOn) localStorage.setItem(storeKey + ':notes', JSON.stringify({ notes: notes, overall: document.getElementById('overall').value, files: collageFiles() }));
     } catch (e) {}
   }
@@ -1010,17 +1010,115 @@
   }
   // ==== HUSH'S CLIENT PICKS PREVIEWS (admin view only) ====================
   // Signed-in Hush (and test-mode "View as Hush") sees every client's latest
-  // submitted pack at the top: projects/<slug>/submissions.json (written by
-  // tools/publish_opinion.py for deciders + advisors), falling back to
-  // project.json "opinions" for advisors. Clients never load submissions.json.
+  // submitted pack at the top. Live source: signed POST /picks/admin on the
+  // hush-picks Worker (auto-refresh ~30s and on tab focus). Fallback:
+  // projects/<slug>/submissions.json, then project.json "opinions" for advisors.
+  // Clients never load submissions.json or the admin endpoint.
   var hushSubs = null;   // null = not loaded yet; {} after load / 404
+  var hushPoll = 0;
   function hushView() { return ADMIN && mode === 'locked'; }
+  function applyHushSubs(clients) {
+    hushSubs = clients || {};
+    setGuard();
+    renderHushPicks();
+  }
+  function loadHushSubsFile() {
+    return fetch(root + 'projects/' + slug + '/submissions.json', { cache: 'no-cache' })
+      .then(function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { return (j && typeof j.clients === 'object' && j.clients) || {}; });
+  }
   function loadHushSubs() {   // admin only (also feeds the Delete guard in test-mode previews)
     if (!ADMIN) return;
-    fetch(root + 'projects/' + slug + '/submissions.json', { cache: 'no-cache' })
-      .then(function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { hushSubs = (j && typeof j.clients === 'object' && j.clients) || {}; setGuard(); renderHushPicks(); },
-        function () { hushSubs = {}; renderHushPicks(); });   // load failed: Delete stays off
+    function tick() {
+      if (document.hidden) return;
+      var live = window.HushAdmin && typeof window.HushAdmin.readPicks === 'function'
+        && window.HushAdmin.readPicks(slug);
+      var p = live || loadHushSubsFile();
+      p.then(applyHushSubs, function () {
+        loadHushSubsFile().then(applyHushSubs, function () { applyHushSubs({}); });
+      });
+    }
+    tick();
+    if (!hushPoll) {
+      hushPoll = setInterval(tick, 30000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    }
+  }
+  function fileIndex(f) {
+    f = String(f || '').split('/').pop();
+    return collages.findIndex(function (c) { return c.file === f; });
+  }
+  function applySubmission(rec) {
+    if (!rec || !Array.isArray(rec.picks)) return false;
+    var next = collages.map(function () { return []; });
+    rec.picks.forEach(function (p) {
+      var i = fileIndex(p.file);
+      if (i < 0 && p.collage >= 1) i = p.collage - 1;
+      if (i < 0 || i >= collages.length) return;
+      next[i] = normalizeSlot(p.selected != null ? p.selected : p.option);
+      if (p.note && isAdvisor()) notes[i] = String(p.note);
+    });
+    picks = next;
+    function slots(arr, n) {
+      var out = emptySlots(n);
+      (arr || []).forEach(function (e, i) {
+        if (i >= n || !e) return;
+        var ci = fileIndex(e.file);
+        if (ci < 0 && e.collage >= 1) ci = e.collage - 1;
+        var o = Number(e.option);
+        if (ci >= 0 && o >= 1) out[i] = { c: ci, o: o };
+      });
+      return out;
+    }
+    lineupOrder = Array.isArray(rec.lineup) ? slots(rec.lineup, packSize) : normalizeLineup(null);
+    if (hasStatue()) statueOrder = Array.isArray(rec.statueLineup) ? slots(rec.statueLineup, statueSlots) : normalizeStatue(null);
+    if (rec.overall && isAdvisor()) {
+      var ov = document.getElementById('overall'); if (ov) ov.value = rec.overall;
+    }
+    if (rec.finalNote && finalNoteOn) {
+      var fn = document.getElementById('final-note'); if (fn) fn.value = rec.finalNote;
+    }
+    return true;
+  }
+  function localDraftTime() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (!raw || !Array.isArray(raw.picks)) return 0;
+      var has = raw.picks.some(function (s) { return normalizeSlot(s).length; })
+        || (raw.lineup || []).some(Boolean) || (raw.statue || []).some(Boolean);
+      if (!has) return 0;
+      var t = Date.parse(raw.savedAt || '');
+      return isFinite(t) ? t : Date.now();
+    } catch (e) { return 0; }
+  }
+  function showWelcomeBack() {
+    if (document.getElementById('welcome-back')) return;
+    var list = document.getElementById('collages');
+    if (!list || !list.parentNode) return;
+    var note = el('p', { id: 'welcome-back', class: 'welcome-back', role: 'status' },
+      'Welcome back, your earlier picks are loaded. Change anything you like and submit again when you are ready.');
+    list.parentNode.insertBefore(note, list);
+  }
+  function restoreClientPicks() {
+    if (mode !== 'client' || PREVIEW) return;
+    var tok = (new URLSearchParams(location.search).get('c') || '');
+    if (!/^[A-Za-z0-9_-]{6,80}$/.test(tok)) return;
+    fetch(PICKS_WORKER.replace(/\/picks$/, '') + '/picks/mine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ project: slug, token: tok })
+    }).then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        var rec = j && j.ok && j.submission;
+        if (!rec || !Array.isArray(rec.picks)) return;
+        var remoteAt = Date.parse(rec.submittedAt || '') || 0;
+        if (localDraftTime() > remoteAt) return;
+        if (!applySubmission(rec)) return;
+        save();
+        collages.forEach(function (c, i) { syncCollageUI(i); });
+        renderSummary();
+        showWelcomeBack();
+      }, function () { /* keep local draft if the Worker is unreachable */ });
   }
   // Delete guard: collage file -> names of clients whose published picks/opinion use it.
   // Same rule as the admin Worker and tools/admin_action.py.
@@ -2138,6 +2236,7 @@
       setupFinalNote();
       collages.forEach(function (c, i) { if (picks[i] && picks[i].length) { syncCollageUI(i); } });
       renderSummary();
+      restoreClientPicks();
       document.getElementById('picks-form').addEventListener('submit', onSubmit);
       setTimeout(retryOutbox, 1500); window.addEventListener('online', retryOutbox);
       document.getElementById('reset').addEventListener('click', resetAll);

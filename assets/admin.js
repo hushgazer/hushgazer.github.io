@@ -11,6 +11,7 @@
   'use strict';
   // Direct publish (no email): Cloudflare Worker applies signed admin actions to GitHub.
   var HUSH_ADMIN_API = 'https://hush-admin-publish.hushgazer.workers.dev';
+  var HUSH_PICKS_API = 'https://hush-picks.hushgazer.workers.dev';
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var PKEY = 'hush-admin-pending';
   var active = false, key = '', who = 'Hush';
@@ -313,7 +314,7 @@
     // Per-collage controls for a project page section. collage = {file, label?, hidden?}
     // onChange(action) after optimistic UI should update (hide|show-collage|delete-collage).
     // Delete guard: project.js calls setPickedBy({file: ['Julius', 'Adam']}) once it has the
-    // published picks (submissions.json + project.json opinions). Until then Delete stays off.
+    // live Worker picks (fallback: submissions.json + project.json opinions). Until then Delete stays off.
     setPickedBy: function (map) {
       pickedBy = map || {};
       guardDraws.forEach(function (f) { f(); });
@@ -387,6 +388,28 @@
       guardDraws.push(draw);
       draw();
       return box;
+    },
+    // Latest real submissions for one project, from the picks Worker (HMAC, same key as Hide/Delete).
+    readPicks: function (slug) {
+      if (!active) return Promise.reject(new Error('not signed in'));
+      if (LOCAL) return Promise.reject(new Error('local'));
+      if (!/^[a-z0-9-]+$/i.test(String(slug || ''))) return Promise.reject(new Error('bad slug'));
+      var at = new Date().toISOString(), nonce = hex(crypto.getRandomValues(new Uint8Array(8)).buffer);
+      var parts = ['hush-admin/v1', 'read-picks', slug, at, nonce];
+      return sign(parts.join('|')).then(function (sig) {
+        var pl = { schema: 'hush-admin/v1', action: 'read-picks', slug: slug, by: who, at: at, nonce: nonce, sig: sig };
+        return fetch(HUSH_PICKS_API + '/picks/admin', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(pl)
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!(r.ok && j && j.ok === true && j.clients && typeof j.clients === 'object')) {
+              throw new Error((j && j.error) || ('Picks read failed (HTTP ' + r.status + ')'));
+            }
+            return j.clients;
+          });
+        });
+      });
     },
     collagePending: function (slug, file) { return pending()[slug + '/' + file] || null; }
   };
