@@ -594,6 +594,43 @@
     hint.textContent = 'Feel free to move things around';
     side.insertBefore(hint, side.querySelector('a.btn'));
   }
+
+  function mqPhone() { return window.matchMedia('(max-width: 600px)').matches; }
+  function syncBarPad() {
+    var bar = document.querySelector('.bar');
+    if (!bar || bar.classList.contains('locked-bar') || bar.hidden) {
+      document.documentElement.style.setProperty('--bar-h', '0px');
+      return;
+    }
+    document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  }
+  function setupBarCompact() {
+    var bar = document.querySelector('.bar');
+    if (!bar || bar._compact) return;
+    bar._compact = true;
+    var wrap = bar.querySelector('.wrap') || bar;
+    var btn = el('button', { type: 'button', class: 'bar-toggle', id: 'bar-toggle', 'aria-expanded': 'false', 'aria-controls': 'bar-thumbs', title: 'Show or hide pack slots' });
+    btn.appendChild(el('span', { class: 'bar-toggle-ico', 'aria-hidden': 'true' }));
+    wrap.insertBefore(btn, wrap.firstChild);
+    function setOpen(open) {
+      if (!mqPhone()) {
+        bar.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Show pack slots');
+        syncBarPad();
+        return;
+      }
+      bar.classList.toggle('is-open', !!open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Hide pack slots' : 'Show pack slots');
+      requestAnimationFrame(syncBarPad);
+    }
+    btn.addEventListener('click', function (ev) { ev.stopPropagation(); setOpen(!bar.classList.contains('is-open')); });
+    window.addEventListener('resize', function () { setOpen(mqPhone() && bar.classList.contains('is-open')); });
+    if (window.ResizeObserver) new ResizeObserver(syncBarPad).observe(bar);
+    setOpen(false);
+  }
+
   function renderBarPreview() {
     ensureBarHint();
     var bar = document.getElementById('bar-thumbs');
@@ -1301,6 +1338,7 @@
       btn.addEventListener('click', (function (opt) { return function (ev) { togglePick(i, opt, ev && ev.currentTarget); }; })(k));
       frame.appendChild(btn);
       var s = el('span', null, String(k)); s.style.left = left; s.style.width = width;
+      s.addEventListener('click', (function (opt) { return function () { togglePick(i, opt); }; })(k));
       nums.appendChild(s);
     }
     inner.appendChild(frame); inner.appendChild(nums);
@@ -2206,6 +2244,7 @@
       if (mode === 'locked') {
         app.classList.add('locked');
         document.querySelector('.bar').classList.add('locked-bar');
+        syncBarPad();
         document.querySelector('.howto').hidden = true;
         document.getElementById('gate').hidden = ADMIN;   // Hush's admin view: no "personal link" notice
         list.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
@@ -2236,6 +2275,7 @@
       setupFinalNote();
       collages.forEach(function (c, i) { if (picks[i] && picks[i].length) { syncCollageUI(i); } });
       renderSummary();
+      setupBarCompact();
       restoreClientPicks();
       document.getElementById('picks-form').addEventListener('submit', onSubmit);
       setTimeout(retryOutbox, 1500); window.addEventListener('online', retryOutbox);

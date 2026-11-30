@@ -180,10 +180,28 @@
     var tb = el('button', { type: 'button', class: 'adm-btn adm-test' + (on ? ' is-on' : ''), id: 'admin-test', 'aria-pressed': on ? 'true' : 'false',
       title: on ? 'Turn test mode off' : 'Preview the site as Julius or Adam; nothing is sent' }, on ? 'Test mode: ON' : 'Test mode');
     tb.addEventListener('click', function () { setTest(!testOn()); });
-    w.appendChild(tb);
     var so = el('button', { type: 'button', class: 'adm-btn', id: 'admin-signout' }, 'Sign out');
-    so.addEventListener('click', signOut); w.appendChild(so);
+    so.addEventListener('click', signOut);
+    var more = el('details', { class: 'adm-more' });
+    var sum = el('summary', { class: 'adm-more-sum' }, 'Admin');
+    sum.setAttribute('aria-label', 'Admin tools');
+    more.appendChild(sum);
+    var menu = el('div', { class: 'adm-menu' });
+    menu.appendChild(el('p', { class: 'adm-who-copy' }, 'Signed in as ' + who + (LOCAL ? ' \u00b7 local preview' : '')));
+    menu.appendChild(el('span', { class: 'adm-hint adm-hint-menu' }, 'Hide or delete individual collages below'));
+    menu.appendChild(tb);
+    menu.appendChild(so);
+    more.appendChild(menu);
+    w.appendChild(more);
     b.appendChild(w);
+    if (!bar._menuClose) {
+      bar._menuClose = true;
+      document.addEventListener('click', function (ev) {
+        document.querySelectorAll('details.adm-more[open]').forEach(function (d) {
+          if (!d.contains(ev.target)) d.removeAttribute('open');
+        });
+      });
+    }
     var old = document.getElementById('admin-bar'); if (old) old.remove();
     document.body.insertBefore(b, document.body.firstChild);
     return b;

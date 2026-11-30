@@ -88,9 +88,52 @@
   function onReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   // The gate is static markup in every page and <html class="who-lock"> is set in the HTML itself, so the page
   // is locked even if this script never runs. Removing .who-lock hides the gate (CSS) and frees the page.
+  function measureChrome() {
+    var admin = document.getElementById('admin-bar');
+    var tb = document.getElementById('test-banner');
+    var hdr = document.querySelector('.site-header');
+    var adminH = admin ? admin.offsetHeight : 0;
+    var tbH = tb ? tb.offsetHeight : 0;
+    var hdrH = hdr ? hdr.offsetHeight : 0;
+    var root = document.documentElement;
+    root.style.setProperty('--admin-bar-h', adminH + 'px');
+    root.style.setProperty('--chrome-top', (adminH + tbH) + 'px');
+    root.style.setProperty('--chrome-stack', (adminH + tbH + hdrH) + 'px');
+  }
+  function bindChromeScroll() {
+    if (bindChromeScroll.bound) return;
+    bindChromeScroll.bound = true;
+    var last = 0;
+    function onScroll() {
+      if (!window.matchMedia('(max-width: 600px)').matches) {
+        html.classList.remove('chrome-hidden');
+        return;
+      }
+      var y = window.scrollY || 0;
+      if (y > last + 10 && y > 24) html.classList.add('chrome-hidden');
+      else if (y < last - 8) html.classList.remove('chrome-hidden');
+      last = y;
+    }
+    var tick = false;
+    window.addEventListener('scroll', function () {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(function () { onScroll(); tick = false; });
+    }, { passive: true });
+    window.addEventListener('resize', function () { measureChrome(); onScroll(); });
+    if (window.MutationObserver) {
+      new MutationObserver(measureChrome).observe(document.body, { childList: true });
+    }
+    if (window.ResizeObserver) {
+      [document.getElementById('admin-bar'), document.getElementById('test-banner'), document.querySelector('.site-header')]
+        .filter(Boolean).forEach(function (n) { new ResizeObserver(measureChrome).observe(n); });
+    }
+    measureChrome();
+    setTimeout(measureChrome, 0);
+  }
   function release() {
     html.classList.remove('who-lock');
-    onReady(function () { var o = document.getElementById('who-overlay'); if (o) o.remove(); switchPill(); });
+    onReady(function () { var o = document.getElementById('who-overlay'); if (o) o.remove(); switchPill(); bindChromeScroll(); });
   }
   // Signed-in strip in the site header (every page): avatar + name, "Not you? Switch", "Sign out".
   function switchPill() {
@@ -246,7 +289,7 @@
       setTimeout(function () {
         overlay.remove(); html.classList.remove('who-lock');
         locked.forEach(function (n) { n.removeAttribute('inert'); n.removeAttribute('aria-hidden'); });
-        switchPill();
+        switchPill(); bindChromeScroll();
       }, 220);
     }
     function showPass(who) {
