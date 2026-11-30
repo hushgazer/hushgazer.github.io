@@ -48,3 +48,6 @@ bj = os.path.join(R, 'assets', 'build.json')
 ver = int(V) if str(V).isdigit() else V
 open(bj, 'w').write(json.dumps({"v": ver}, separators=(',', ':')) + '\n')
 print('wrote assets/build.json v=' + str(ver))
+# Bust Discord/OG image URLs from the current preview.jpg hash (no JPG rebuild).
+import make_og_preview
+make_og_preview.refresh_all()

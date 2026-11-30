@@ -27,7 +27,7 @@ no passwords, no trackers, no external scripts. Picks are emailed through FormSu
    * Client UX (pick-cheer toasts, submit celebration, stale-page auto-reload) lives in
      shared `assets/` — the template just links them; `new_project.py` re-runs
      `inject_gate.py` with the current `assets/build.json` version so cache-bust stays aligned.
-   * also writes `/<slug>/preview.jpg` (1200×630, from the first collage, masters untouched) and stamps static `og:` / `twitter:` meta into `/<slug>/index.html` so Discord shows a large image preview. Rebuild anytime with `python3 tools/make_og_preview.py [slug]`.
+   * also writes `/<slug>/preview.jpg` (1200×630, from the first collage, masters untouched) and stamps static `og:` / `twitter:` meta into `/<slug>/index.html` so Discord shows a large image preview. `og:image` and `twitter:image` use `preview.jpg?v=<8-char sha256 of the file>` so a new preview gets a fresh URL; `inject_gate.py` rewrites those tags on every project page at each publish. Rebuild the JPG anytime with `python3 tools/make_og_preview.py [slug]`.
 4. Give each client a personal link (no passwords):
    `python3 tools/add_client.py <slug> Julius --role decider`
    `python3 tools/add_client.py <slug> Adam --role advisor`

@@ -7,7 +7,7 @@ Masters in projects/<slug>/ are never modified. Usage:
   python3 tools/make_og_preview.py sandworm-sonic
 Called automatically at the end of new_project.py.
 """
-import json, os, re, sys, html
+import hashlib, json, os, re, sys, html
 from PIL import Image, ImageOps
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,11 +47,20 @@ def make_image(slug, cfg):
     canvas.save(out, 'JPEG', quality=86, optimize=True, progressive=True)
     return out, canvas.size, os.path.getsize(out)
 
-def og_block(slug, title):
+def preview_ver(slug):
+    """Short sha256 of /<slug>/preview.jpg, or None if the file is missing."""
+    path = os.path.join(R, slug, 'preview.jpg')
+    if not os.path.isfile(path):
+        return None
+    return hashlib.sha256(open(path, 'rb').read()).hexdigest()[:8]
+
+def og_block(slug, title, ver=None):
     og_title = html.escape(f'{title} · Pick your characters', quote=True)
     desc = html.escape(DESC, quote=True)
     url = f'{BASE}/{slug}/'
     img = f'{url}preview.jpg'
+    if ver:
+        img += f'?v={ver}'
     alt = html.escape(f'{title} character designs', quote=True)
     return (
         '<!-- OG-PREVIEW:BEGIN -->\n'
@@ -76,7 +85,7 @@ def stamp_html(slug, title):
     if not os.path.isfile(path):
         raise SystemExit(f'missing {path}')
     s = open(path, encoding='utf-8').read()
-    block = og_block(slug, title)
+    block = og_block(slug, title, preview_ver(slug))
     if BLOCK_RE.search(s):
         s = BLOCK_RE.sub('\n' + block, s, count=1)
     elif '</head>' in s:
@@ -104,6 +113,18 @@ def all_slugs():
            os.path.isfile(os.path.join(R, name, 'index.html')):
             slugs.append(name)
     return slugs
+
+def refresh_all():
+    """Rewrite og/twitter image URLs on every project page from the current preview.jpg.
+    Does not regenerate the JPG. Called from inject_gate.py on every publish.
+    """
+    for slug in all_slugs():
+        cfg_path = os.path.join(R, 'projects', slug, 'project.json')
+        cfg = json.load(open(cfg_path, encoding='utf-8'))
+        title = cfg.get('title') or slug
+        stamp_html(slug, title)
+        ver = preview_ver(slug) or 'missing'
+        print(f'{slug}: og:image preview.jpg?v={ver}')
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('-')]
