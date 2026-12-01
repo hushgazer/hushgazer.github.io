@@ -267,6 +267,86 @@
         1686,
         2172
       ]
+    },
+    {
+      "file": "collage-16.png",
+      "options": 6,
+      "label": "Rev 6",
+      "part": "peds",
+      "batch": 3,
+      "columns": [
+        0,
+        228,
+        489,
+        778,
+        1150,
+        1611,
+        2172
+      ]
+    },
+    {
+      "file": "collage-17.png",
+      "options": 6,
+      "label": "Rev 7",
+      "part": "peds",
+      "batch": 3,
+      "columns": [
+        0,
+        243,
+        517,
+        839,
+        1238,
+        1675,
+        2172
+      ]
+    },
+    {
+      "file": "collage-18.png",
+      "options": 6,
+      "label": "Rev 8",
+      "part": "peds",
+      "batch": 3,
+      "columns": [
+        0,
+        238,
+        509,
+        810,
+        1178,
+        1647,
+        2172
+      ]
+    },
+    {
+      "file": "collage-19.png",
+      "options": 6,
+      "label": "Rev 9",
+      "part": "peds",
+      "batch": 3,
+      "columns": [
+        0,
+        227,
+        491,
+        794,
+        1154,
+        1611,
+        2172
+      ]
+    },
+    {
+      "file": "collage-20.png",
+      "options": 6,
+      "label": "Rev 10",
+      "part": "peds",
+      "batch": 3,
+      "columns": [
+        0,
+        254,
+        525,
+        844,
+        1212,
+        1671,
+        2172
+      ]
     }
   ],
   "clients": [
@@ -283,8 +363,13 @@
   ],
   "batches": [
     {
+      "id": 3,
+      "title": "Revision v2"
+    },
+    {
       "id": 1,
-      "title": "Revision v1"
+      "title": "Revision v1",
+      "collapsed": true
     },
     {
       "id": 2,
