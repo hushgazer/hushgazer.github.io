@@ -8,8 +8,8 @@
     },
     {
       "slug": "super-sonic",
-      "title": "Super Sonic \u00c3\u00a2\u00c2\u0080\u00c2\u0094 Poor to Rich",
-      "description": "Tap the characters you like in each collage \u00c3\u00a2\u00c2\u0080\u00c2\u0094 as many as you want. Tap again to unpick."
+      "title": "Super Sonic \u2014 Poor to Rich",
+      "description": "Tap the characters you like in each collage \u2014 as many as you want. Tap again to unpick."
     },
     {
       "slug": "sandworm-sonic",
@@ -24,7 +24,8 @@
     {
       "slug": "weakest-to-strongest-doom",
       "title": "Weakest to STRONGEST DOOM in GTA 5!",
-      "description": "Pick 7 peds, then 1 statue. Tap the characters you like in each collage, then tap again to unpick."
+      "description": "Pick 7 peds, then 1 statue. Tap the characters you like in each collage, then tap again to unpick.",
+      "hidden": true
     }
   ]
 }
